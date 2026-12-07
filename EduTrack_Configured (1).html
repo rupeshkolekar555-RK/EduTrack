@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#5146e5">
+<title>EduTrack – Smart Academic Management</title>
+<style>
+:root{--bg:#f5f6fb;--card:#fff;--tx:#202437;--mu:#697386;--bd:#e2e5ee;--pr:#5146e5;--pr2:#eeedff;--ok:#16834b;--wa:#b86b08;--er:#c43b43;box-sizing:border-box}
+[data-theme=dark]{--bg:#10131b;--card:#1b2030;--tx:#eef0f7;--mu:#a5adbd;--bd:#30384a;--pr:#9690ff;--pr2:#2b2a4b;--ok:#5bd494;--wa:#ffc46b;--er:#ff858b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5}.w{max-width:1050px;margin:auto;padding:0 16px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0}.brand{font-size:21px;font-weight:850;white-space:nowrap}.brand span{color:var(--pr)}.profile{display:flex;gap:7px;align-items:center;min-width:0}.profile input{width:min(190px,35vw)}
+nav{display:flex;gap:5px;overflow-x:auto;padding:0 0 10px}nav button{border:0;background:none;color:var(--mu);padding:8px 13px;border-radius:99px;font:600 14px inherit;font-family:inherit;white-space:nowrap;cursor:pointer}nav button.on{background:var(--pr2);color:var(--pr)}
+main{padding:20px 16px 60px}h2{font-size:21px;margin:0 0 13px}h3{margin:0 0 8px}.g{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:15px;margin-bottom:12px}.stat b{display:block;font-size:28px}.stat small,.mu{color:var(--mu)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px 11px;min-width:0;width:100%}input[type=checkbox]{width:auto}textarea{min-height:76px;resize:vertical}
+.btn{background:var(--pr);color:white;border:0;border-radius:10px;padding:9px 14px;font:600 14px inherit;font-family:inherit;cursor:pointer}.btn.s{background:var(--pr2);color:var(--pr)}.btn.d{background:none;color:var(--er);padding:6px 8px}.btn:disabled{opacity:.55;cursor:wait}
+.field{display:grid;gap:6px;flex:1 1 180px;min-width:0}.field label{font-size:13px;color:var(--mu);font-weight:650}.tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--pr2);color:var(--pr)}
+.al{border-left:4px solid var(--er);padding:10px 13px;background:color-mix(in srgb,var(--er) 10%,var(--card));border-radius:9px;margin-bottom:8px}.al.warn{border-color:var(--wa);background:color-mix(in srgb,var(--wa) 10%,var(--card))}
+.item{padding:10px 0;border-top:1px solid var(--bd)}a{color:var(--pr);overflow-wrap:anywhere}.empty{color:var(--mu);padding:12px 0}.small{font-size:13px}.hidden{display:none!important}.subject{margin-bottom:12px}.subject summary{font-weight:750;cursor:pointer;display:flex;justify-content:space-between;gap:12px;list-style:none}.subject summary:after{content:"＋";color:var(--pr)}.subject[open] summary:after{content:"−"}
+.auth-wrap{min-height:80vh;display:grid;place-items:center;padding:24px 0}.auth-card{width:min(440px,100%);background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:24px;box-shadow:0 12px 35px #20243712}.auth-card .field{margin:12px 0}.auth-tabs{display:flex;gap:8px;margin:16px 0}.auth-tabs button{flex:1}.muted-link{background:none;border:0;color:var(--pr);cursor:pointer;padding:8px}.toast{position:fixed;right:18px;bottom:18px;z-index:20;background:var(--tx);color:var(--card);padding:12px 16px;border-radius:10px;max-width:min(420px,90vw);box-shadow:0 8px 28px #0002}.toast.error{background:var(--er);color:white}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.toolbar input{max-width:320px}.gridform{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.item-actions{display:flex;gap:6px;align-items:center}.pill{border-radius:99px;padding:3px 9px;background:var(--pr2);color:var(--pr);font-size:12px}
+@media(max-width:520px){.brand{font-size:18px}.profile input{width:105px}.top{align-items:flex-start}.profile .mu{display:none}main{padding-top:16px}.auth-card{padding:18px}}
+</style>
+<link href="styles.css" rel="stylesheet">
+</head>
+<body>
+<header id="siteHeader" class="hidden"><div class="w">
+ <div class="top"><div class="brand">Edu<span>Track</span></div>
+ <div class="profile"><span id="profileLabel" class="mu small"></span><button class="btn s" id="themeBtn" title="Change theme">◐</button><button class="btn s" id="profileBtn">Profile</button><button class="btn d" id="logoutBtn">Logout</button></div></div>
+ <nav id="nav"></nav>
+</div></header>
+<main class="w" id="app"><div class="auth-wrap"><div class="auth-card"><h2>EduTrack</h2><p class="mu">Loading secure academic workspace…</p></div></div></main>
+<div id="toast" class="toast hidden" role="status"></div>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+/* ======================== SUPABASE CONFIGURATION ========================
+   Project URL and publishable key are configured below.
+   Never put a Supabase service_role/secret key in this browser file.
+   Run EduTrack_Supabase_Setup.sql in the matching Supabase project.
+======================================================================== */
+const SUPABASE_URL = "https://xmwbgljshsmqxnvymcix.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ZPNeKq58mfFdgL7u-sNlCQ_wfBR1DAR";
+
+// A publishable key is intended for browser use. Database access is protected by RLS.
+if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY || SUPABASE_PUBLISHABLE_KEY.includes("YOUR_")) {
+  throw new Error("Supabase configuration is incomplete. Add your Project URL and publishable key.");
+}
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true
+  }
+});
+
+/* ======================== APPLICATION STATE / HELPERS ======================== */
+const TABS=[["dash","Dashboard"],["papers","Question Papers"],["bank","Question Bank"],["calendar","Academic Calendar"],["exam","Exam Reminder"],["task","Assignments"],["notes","Notes"]];
+const TABLES={subjects:"subjects",papers:"question_papers",bank:"question_bank",events:"academic_events",exams:"exam_reminders",tasks:"assignments",notes:"notes"};
+let user=null, profile=null, tab="dash", cache={subjects:[],papers:[],bank:[],events:[],exams:[],tasks:[],notes:[]}, editing=null, toastTimer;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const val=id=>($(id)?.value??"").trim();
+const today=()=>new Date().toLocaleDateString("en-CA");
+const days=d=>Math.ceil((new Date(d+"T23:59:59")-new Date())/86400000);
+function notify(msg,error=false){const t=$("toast");t.textContent=msg;t.classList.toggle("error",error);t.classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add("hidden"),3600)}
+function setBusy(btn,busy,label="Saving…"){if(!btn)return;btn.disabled=busy;if(busy){btn.dataset.old=btn.textContent;btn.textContent=label}else if(btn.dataset.old){btn.textContent=btn.dataset.old;delete btn.dataset.old}}
+function errMsg(e){return e?.message||"Something went wrong. Please try again."}
+function dateLabel(d){return d?new Date(d+"T00:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):"—"}
+function empty(msg){return `<div class="c empty">${esc(msg)}</div>`}
+function options(selected=""){return cache.subjects.map(s=>`<option value="${s.id}" ${s.id===selected?"selected":""}>${esc(s.subject_name)}</option>`).join("")}
+function requireSubject(){if(!cache.subjects.length)return `<p class="mu">Add a subject in Notes before creating subject-linked records.</p>`;return ""}
+async function db(table,query){
+ const {data,error}=await query;
+ if(error){
+   if(error.code==="PGRST205" || error.code==="42P01"){
+     throw new Error(`Database table "${table}" was not found. Run EduTrack_Supabase_Setup.sql in the Supabase SQL Editor, then reload the schema cache.`);
+   }
+   throw error;
+ }
+ return data;
+}
+async function loadAll(){
+ const keys=Object.keys(TABLES);
+ const results=await Promise.all(keys.map(k=>db(TABLES[k],supabase.from(TABLES[k]).select("*").order("created_at",{ascending:false}))));
+ keys.forEach((k,i)=>cache[k]=results[i]||[]);
+}
+async function loadProfile(){const {data,error}=await supabase.from("profiles").select("*").eq("id",user.id).maybeSingle();if(error)throw error;profile=data||{full_name:user.user_metadata?.full_name||"",email:user.email};}
+async function refresh(){await Promise.all([loadAll(),loadProfile()]);$("profileLabel").textContent=profile.full_name||user.email;render()}
+async function saveRecord(table,payload,id){let q;if(id)q=supabase.from(table).update(payload).eq("id",id).select().single();else q=supabase.from(table).insert(payload).select().single();return db(table,q)}
+async function removeRecord(table,id){return db(table,supabase.from(table).delete().eq("id",id).select())}
+function owner(payload){return {...payload,user_id:user.id}}
+function subjectName(id){return cache.subjects.find(s=>s.id===id)?.subject_name||"Unknown subject"}
+function theme(){const next=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=next;localStorage.setItem("edutrack_theme",next)}
+document.documentElement.dataset.theme=localStorage.getItem("edutrack_theme")||"light";
+$("themeBtn").addEventListener("click",theme);
+$("logoutBtn").addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();if(error)notify(errMsg(error),true);else{user=null;cache={subjects:[],papers:[],bank:[],events:[],exams:[],tasks:[],notes:[]};showAuth("login")}});
+$("profileBtn").addEventListener("click",()=>{tab="profile";render()});
+
+/* ======================== AUTHENTICATION ======================== */
+function showAuth(mode="login",message=""){
+ $("siteHeader").classList.add("hidden");
+ $("app").innerHTML=`<section class="auth-wrap"><div class="auth-card">
+ <div class="brand">Edu<span>Track</span></div><h2>${mode==="signup"?"Create your account":mode==="forgot"?"Reset your password":mode==="update"?"Choose a new password":"Welcome back"}</h2>
+ <p class="mu">${esc(message||"Your personal academic management workspace.")}</p>
+ ${mode==="login"?`<form id="authForm"><div class="field"><label>Email</label><input id="email" type="email" autocomplete="email" required></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" required minlength="8"></div><label class="small"><input id="remember" type="checkbox" checked> Keep me signed in</label><button class="btn" style="width:100%;margin-top:14px" type="submit">Sign in</button></form><div class="row sp"><button class="muted-link" id="forgotLink">Forgot password?</button><button class="muted-link" id="signupLink">Create account</button></div>`:""}
+ ${mode==="signup"?`<form id="authForm"><div class="field"><label>Full name</label><input id="fullName" required maxlength="100" autocomplete="name"></div><div class="field"><label>Email</label><input id="email" type="email" required autocomplete="email"></div><div class="field"><label>Password (minimum 8 characters)</label><input id="password" type="password" minlength="8" required autocomplete="new-password"></div><div class="field"><label>Confirm password</label><input id="confirm" type="password" minlength="8" required autocomplete="new-password"></div><button class="btn" style="width:100%;margin-top:10px">Create account</button></form><button class="muted-link" id="loginLink">Already have an account? Sign in</button>`:""}
+ ${mode==="forgot"?`<form id="authForm"><div class="field"><label>Account email</label><input id="email" type="email" required></div><button class="btn" style="width:100%">Send recovery email</button></form><button class="muted-link" id="loginLink">Back to sign in</button>`:""}
+ ${mode==="update"?`<form id="authForm"><div class="field"><label>New password</label><input id="password" type="password" minlength="8" required></div><div class="field"><label>Confirm new password</label><input id="confirm" type="password" minlength="8" required></div><button class="btn" style="width:100%">Update password</button></form>`:""}
+ </div></section>`;
+ $("signupLink")?.addEventListener("click",()=>showAuth("signup"));
+ $("loginLink")?.addEventListener("click",()=>showAuth("login"));
+ $("forgotLink")?.addEventListener("click",()=>showAuth("forgot"));
+ $("authForm")?.addEventListener("submit",handleAuth);
+}
+async function handleAuth(e){
+ e.preventDefault();const btn=e.submitter;setBusy(btn,true,"Please wait…");
+ try{
+  const mode=$("authForm").closest(".auth-card").querySelector("h2").textContent;
+  if(mode==="Create your account"){
+   const full_name=val("fullName"),email=val("email"),password=$("password").value,confirm=$("confirm").value;
+   if(password.length<8||password!==confirm)throw Error("Passwords must match and contain at least 8 characters.");
+   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name},emailRedirectTo:location.origin+location.pathname}});
+   if(error)throw error;
+   if(data.session){user=data.user;await refresh();showApp()}else notify("Account created. Check your email to verify your address.");
+  }else if(mode==="Welcome back"){
+   const {data,error}=await supabase.auth.signInWithPassword({email:val("email"),password:$("password").value});if(error)throw error;user=data.user;await refresh();showApp();
+  }else if(mode==="Reset your password"){
+   const {error}=await supabase.auth.resetPasswordForEmail(val("email"),{redirectTo:location.origin+location.pathname});if(error)throw error;notify("Password recovery email sent. Check your inbox.");
+  }else{
+   const password=$("password").value;if(password.length<8||password!==$("confirm").value)throw Error("Passwords must match and contain at least 8 characters.");
+   const {error}=await supabase.auth.updateUser({password});if(error)throw error;notify("Password updated successfully.");showAuth("login");
+  }
+ }catch(e){notify(errMsg(e),true)}finally{setBusy(btn,false)}
+}
+function showApp(){$("siteHeader").classList.remove("hidden");render()}
+supabase.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){showAuth("update","Enter and confirm your new password.");return;}if(session?.user){user=session.user;setTimeout(async()=>{try{await refresh();showApp()}catch(e){notify(errMsg(e),true)}} ,0)}else if(!session&&event==="SIGNED_OUT"){user=null;showAuth("login")}});
+const {data:{session}}=await supabase.auth.getSession();
+if(session?.user){user=session.user;try{await refresh();showApp()}catch(e){showAuth("login","Database setup may be incomplete. Run the supplied SQL in Supabase, then sign in again.");notify(errMsg(e),true)}}else showAuth("login");
+
+/* ======================== NAVIGATION / RENDER ======================== */
+$("nav").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b){tab=b.dataset.tab;editing=null;render()}});
+$("app").addEventListener("click",async e=>{
+ const b=e.target.closest("[data-action]");if(!b)return;
+ const action=b.dataset.action,id=b.dataset.id,table=b.dataset.table;
+ if(action==="delete"){if(!confirm("Delete this record?"))return;try{await removeRecord(table,id);await refresh();notify("Record deleted.")}catch(x){notify(errMsg(x),true)}}
+ if(action==="toggle"){try{const row=cache.tasks.find(x=>x.id===id);await saveRecord("assignments",{status:row.status==="Completed"?"Pending":"Completed"},id);await refresh()}catch(x){notify(errMsg(x),true)}}
+ if(action==="edit"){editing={table,id};render()}
+ if(action==="cancel"){editing=null;render()}
+});
+function render(){
+ if(!user)return;
+ $("profileLabel").textContent=profile?.full_name||user.email;
+ $("nav").innerHTML=TABS.map(([id,label])=>`<button data-tab="${id}" class="${tab===id?"on":""}">${label}</button>`).join("");
+ const views={dash,dashboard:dash,papers,bank,calendar,exam,task,notes,profile:profileView};
+ $("app").innerHTML=(views[tab]||dash)();
+}
+function alerts(){
+ const a=[];
+ cache.tasks.filter(t=>t.status!=="Completed").forEach(t=>{const n=days(t.due_date);if(n<0)a.push(`<div class="al">⏰ Assignment overdue: <b>${esc(t.title)}</b> (${esc(subjectName(t.subject_id))})</div>`);else if(n<=3)a.push(`<div class="al warn">📌 <b>${esc(t.title)}</b> is due ${n===0?"today":n===1?"tomorrow":`in ${n} days`}.</div>`)});
+ cache.exams.forEach(e=>{const n=days(e.exam_date);if(n>=0&&n<=7)a.push(`<div class="al ${n<=2?"":"warn"}">🎓 ${esc(e.exam_type)} exam for <b>${esc(subjectName(e.subject_id))}</b> ${n===0?"is today":`is in ${n} day${n===1?"":"s"}`}.</div>`)});
+ cache.events.forEach(e=>{const n=days(e.event_date);if(n>=0&&n<=3)a.push(`<div class="al warn">📅 ${esc(e.event_name)} ${n===0?"is today":`is in ${n} day${n===1?"":"s"}`}.</div>`)});
+ return a.join("")||empty("You are all caught up. No upcoming reminders.");
+}
+function dash(){const upcoming=cache.exams.filter(x=>days(x.exam_date)>=0).length;return `<h2>Welcome${profile?.full_name?", "+esc(profile.full_name):""}!</h2>
+<div class="g"><div class="c stat"><small>Total Subjects</small><b>${cache.subjects.length}</b></div><div class="c stat"><small>Question Papers</small><b>${cache.papers.length}</b></div><div class="c stat"><small>Open Assignments</small><b>${cache.tasks.filter(x=>x.status!=="Completed").length}</b></div><div class="c stat"><small>Upcoming Exams</small><b>${upcoming}</b></div></div>
+<h2>Reminders &amp; upcoming events</h2>${alerts()}<h2>Upcoming deadlines</h2>${cache.tasks.filter(t=>t.status!=="Completed").sort((a,b)=>a.due_date.localeCompare(b.due_date)).slice(0,5).map(t=>`<div class="c row sp"><div><b>${esc(t.title)}</b><div class="mu small">${esc(subjectName(t.subject_id))} · ${dateLabel(t.due_date)}</div></div><span class="pill">${days(t.due_date)<0?"Overdue":days(t.due_date)===0?"Today":days(t.due_date)+" days left"}</span></div>`).join("")||empty("No pending assignments.")}<h2>Your subjects</h2><div class="c">${cache.subjects.map(s=>`<span class="tag" style="display:inline-block;margin:4px">${esc(s.subject_name)}</span>`).join("")||"No subjects yet. Add your first subject in Notes."}</div>`}
+function formField(label,id,control){return `<div class="field"><label for="${id}">${label}</label>${control}</div>`}
+function paperForm(p={}){return `<form id="paperForm" class="c"><h3>${p.id?"Edit":"Add"} question paper</h3><div class="gridform">${formField("Paper title","pTitle",`<input id="pTitle" required maxlength="180" value="${esc(p.title||"")}">`)}${formField("Subject","pSubject",`<select id="pSubject" required>${options(p.subject_id)}</select>`)}${formField("Exam type","pType",`<select id="pType">${["MSE","ISE","SEE","Practice"].map(x=>`<option ${p.exam_type===x?"selected":""}>${x}</option>`).join("")}</select>`)}</div>${formField("Question paper URL","pUrl",`<input id="pUrl" type="url" placeholder="https://…" value="${esc(p.paper_url||"")}">`)}<div class="row" style="margin-top:10px"><button class="btn">Save paper</button>${p.id?`<button type="button" class="btn s" data-action="cancel">Cancel</button>`:""}</div></form>`}
+function papers(){const edit=editing?.table==="question_papers"?cache.papers.find(x=>x.id===editing.id):null;return `<h2>Question Papers</h2>${cache.subjects.length?paperForm(edit||{}):empty("Add a subject in Notes before adding question papers.")}<div class="toolbar"><input id="paperSearch" placeholder="Search title or subject…" oninput="filterList('paperSearch','.paper-row')"></div>${cache.papers.map(p=>`<div class="c paper-row" data-search="${esc((p.title+" "+subjectName(p.subject_id)+" "+p.exam_type).toLowerCase())}"><div class="row sp"><b>${esc(p.title)}</b><span class="pill">${esc(p.exam_type)}</span></div><div class="mu small">${esc(subjectName(p.subject_id))}</div>${p.paper_url?`<a href="${esc(p.paper_url)}" target="_blank" rel="noopener noreferrer">Open question paper ↗</a>`:"<span class=mu>No link attached</span>"}<div class="item-actions"><button class="btn s" data-action="edit" data-table="question_papers" data-id="${p.id}">Edit</button><button class="btn d" data-action="delete" data-table="question_papers" data-id="${p.id}">Delete</button></div></div>`).join("")||empty("No question papers saved yet.")}`}
+function bankForm(q={}){return `<form id="bankForm" class="c"><h3>${q.id?"Edit":"Add"} question</h3><div class="gridform">${formField("Subject","bSubject",`<select id="bSubject" required>${options(q.subject_id)}</select>`)}${formField("Topic / chapter","bTopic",`<input id="bTopic" value="${esc(q.topic||"")}" placeholder="Topic or chapter">`)}</div>${formField("Question","bQuestion",`<textarea id="bQuestion" required>${esc(q.question||"")}</textarea>`)}${formField("Answer / key points","bAnswer",`<textarea id="bAnswer">${esc(q.answer||"")}</textarea>`)}<div class="row"><button class="btn">Save question</button>${q.id?`<button type="button" class="btn s" data-action="cancel">Cancel</button>`:""}</div></form>`}
+function bank(){const edit=editing?.table==="question_bank"?cache.bank.find(x=>x.id===editing.id):null;return `<h2>Question Bank</h2>${cache.subjects.length?bankForm(edit||{}):empty("Add a subject in Notes first.")}<div class="toolbar"><input id="bankSearch" placeholder="Search question, topic or subject…" oninput="filterList('bankSearch','.bank-row')"></div>${cache.bank.map(q=>`<div class="c bank-row" data-search="${esc((q.question+" "+q.topic+" "+q.answer+" "+subjectName(q.subject_id)).toLowerCase())}"><div class="row sp"><span class="pill">${esc(subjectName(q.subject_id))} · ${esc(q.topic||"General")}</span><div class="item-actions"><button class="btn s" data-action="edit" data-table="question_bank" data-id="${q.id}">Edit</button><button class="btn d" data-action="delete" data-table="question_bank" data-id="${q.id}">Delete</button></div></div><b>${esc(q.question)}</b>${q.answer?`<div class="item"><b>Answer / key points</b><div style="white-space:pre-wrap">${esc(q.answer)}</div></div>`:""}</div>`).join("")||empty("Your saved questions will appear here.")}`}
+function calendarForm(e={}){return `<form id="calendarForm" class="c"><h3>${e.id?"Edit":"Add"} calendar event</h3><div class="gridform">${formField("Event name","cName",`<input id="cName" required value="${esc(e.event_name||"")}">`)}${formField("Date","cDate",`<input id="cDate" type="date" required value="${esc(e.event_date||"")}">`)}${formField("Category","cCategory",`<select id="cCategory">${["Holiday","College Event","Submission","Other"].map(x=>`<option ${e.category===x?"selected":""}>${x}</option>`).join("")}</select>`)}</div><div class="row"><button class="btn">Save event</button>${e.id?`<button type="button" class="btn s" data-action="cancel">Cancel</button>`:""}</div></form>`}
+function calendar(){const edit=editing?.table==="academic_events"?cache.events.find(x=>x.id===editing.id):null;return `<h2>Academic Calendar</h2>${calendarForm(edit||{})}${[...cache.events].sort((a,b)=>a.event_date.localeCompare(b.event_date)).map(e=>`<div class="c row sp"><div><b>${esc(e.event_name)}</b><div class="mu small">${dateLabel(e.event_date)} · ${esc(e.category)}</div></div><div class="item-actions"><button class="btn s" data-action="edit" data-table="academic_events" data-id="${e.id}">Edit</button><button class="btn d" data-action="delete" data-table="academic_events" data-id="${e.id}">Delete</button></div></div>`).join("")||empty("No academic events added yet.")}`}
+function examForm(e={}){return `<form id="examForm" class="c"><h3>${e.id?"Edit":"Add"} exam reminder</h3><div class="gridform">${formField("Exam type","eType",`<select id="eType">${["MSE","ISE","SEE"].map(x=>`<option ${e.exam_type===x?"selected":""}>${x}</option>`).join("")}</select>`)}${formField("Subject","eSubject",`<select id="eSubject" required>${options(e.subject_id)}</select>`)}${formField("Exam date","eDate",`<input id="eDate" type="date" required value="${esc(e.exam_date||"")}">`)}</div>${formField("Time / room (optional)","eInfo",`<input id="eInfo" value="${esc(e.exam_info||"")}" placeholder="10:00 AM · Room 204">`)}<div class="row"><button class="btn">Save reminder</button>${e.id?`<button type="button" class="btn s" data-action="cancel">Cancel</button>`:""}</div></form>`}
+function exam(){const edit=editing?.table==="exam_reminders"?cache.exams.find(x=>x.id===editing.id):null;return `<h2>Examination Reminder</h2>${cache.subjects.length?examForm(edit||{}):empty("Add a subject in Notes first.")}${["MSE","ISE","SEE"].map(type=>`<h3>${type}</h3>${cache.exams.filter(e=>e.exam_type===type).sort((a,b)=>a.exam_date.localeCompare(b.exam_date)).map(e=>`<div class="c row sp"><div><b>${esc(subjectName(e.subject_id))}</b><div class="mu small">${dateLabel(e.exam_date)} ${e.exam_info?"· "+esc(e.exam_info):""}</div></div><div class="item-actions"><button class="btn s" data-action="edit" data-table="exam_reminders" data-id="${e.id}">Edit</button><button class="btn d" data-action="delete" data-table="exam_reminders" data-id="${e.id}">Delete</button></div></div>`).join("")||empty("No reminders set.")}`).join("")}`}
+function taskForm(t={}){return `<form id="taskForm" class="c"><h3>${t.id?"Edit":"Add"} assignment</h3><div class="gridform">${formField("Assignment title","tTitle",`<input id="tTitle" required value="${esc(t.title||"")}">`)}${formField("Subject","tSubject",`<select id="tSubject" required>${options(t.subject_id)}</select>`)}${formField("Due date","tDate",`<input id="tDate" type="date" required value="${esc(t.due_date||"")}">`)}</div><div class="row"><button class="btn">Save assignment</button>${t.id?`<button type="button" class="btn s" data-action="cancel">Cancel</button>`:""}</div></form>`}
+function task(){const edit=editing?.table==="assignments"?cache.tasks.find(x=>x.id===editing.id):null;return `<h2>Assignments</h2>${cache.subjects.length?taskForm(edit||{}):empty("Add a subject in Notes first.")}<div class="toolbar"><input id="taskSearch" placeholder="Search assignments…" oninput="filterList('taskSearch','.task-row')"><select id="taskFilter" style="max-width:180px" onchange="filterTasks()"><option value="all">All statuses</option><option>Pending</option><option>Completed</option></select></div>${[...cache.tasks].sort((a,b)=>(a.status==="Completed")-(b.status==="Completed")||a.due_date.localeCompare(b.due_date)).map(t=>`<div class="c row sp task-row" data-status="${esc(t.status)}" data-search="${esc((t.title+" "+subjectName(t.subject_id)).toLowerCase())}"><div><b>${esc(t.title)}</b><div class="mu small">${esc(subjectName(t.subject_id))} · ${dateLabel(t.due_date)} · ${esc(t.status)}</div>${t.status!=="Completed"?`<span class="pill">${days(t.due_date)<0?"Overdue":days(t.due_date)===0?"Due today":days(t.due_date)+" days left"}</span>`:""}</div><div class="item-actions"><button class="btn s" data-action="toggle" data-id="${t.id}">${t.status==="Completed"?"Undo":"Done"}</button><button class="btn s" data-action="edit" data-table="assignments" data-id="${t.id}">Edit</button><button class="btn d" data-action="delete" data-table="assignments" data-id="${t.id}">Delete</button></div></div>`).join("")||empty("No assignments added yet.")}`}
+function notes(){const groups=cache.subjects.map(s=>({s,items:cache.notes.filter(n=>n.subject_id===s.id)}));return `<h2>Subject-wise Notes</h2><div class="c"><h3>Add a subject</h3><form id="subjectForm" class="row"><input id="subjectName" required maxlength="100" placeholder="Subject name" style="flex:1"><button class="btn s">Add subject</button></form></div><div class="c"><input id="noteSearch" placeholder="Search notes by title, subject or content…" oninput="filterNotes()"></div>${groups.map(g=>`<details class="c subject" open><summary><span>${esc(g.s.subject_name)}</span><span class="mu small">${g.items.length} notes</span></summary><form class="noteForm item" data-subject="${g.s.id}"><div class="field"><label>Note title</label><input name="title" required maxlength="180" placeholder="Note title"></div><div class="field"><label>Note content</label><textarea name="content" required placeholder="Write your notes…"></textarea></div><button class="btn">Save note</button> <a class="small" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(g.s.subject_name+" study lecture")}">Find study videos on YouTube ↗</a></form>${g.items.map(n=>`<div class="item note-row" data-search="${esc((g.s.subject_name+" "+n.title+" "+n.content).toLowerCase())}"><div class="row sp"><b>${esc(n.title)}</b><button class="btn d" data-action="delete" data-table="notes" data-id="${n.id}">Delete</button></div><div style="white-space:pre-wrap;margin:6px 0">${esc(n.content)}</div><a class="small" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(g.s.subject_name+" "+n.title+" explanation")}">Related YouTube videos ↗</a></div>`).join("")||`<div class="empty small">No notes saved for this subject yet.</div>`}</details>`).join("")||empty("Add your first subject above to start organizing notes.")}`}
+function profileView(){return `<h2>Profile &amp; Account</h2><form id="profileForm" class="c"><div class="field"><label>Full name</label><input id="profName" required maxlength="100" value="${esc(profile?.full_name||"")}"></div><div class="field"><label>Email address</label><input value="${esc(user.email)}" disabled></div><button class="btn">Save profile</button></form><div class="c"><b>Account details</b><p class="mu small">User ID: ${esc(user.id)}</p><p class="mu small">Email: ${esc(user.email)}</p><p class="mu small">Email changes must be completed through Supabase email verification.</p></div>`}
+function filterList(input,selector){const q=$(input)?.value.toLowerCase()||"";document.querySelectorAll(selector).forEach(el=>el.classList.toggle("hidden",!el.dataset.search.includes(q)))}
+window.filterList=filterList;
+window.filterNotes=()=>filterList("noteSearch",".note-row");
+window.filterTasks=()=>{filterList("taskSearch",".task-row");const f=$("taskFilter").value;document.querySelectorAll(".task-row").forEach(el=>el.classList.toggle("hidden",el.classList.contains("hidden")||!(f==="all"||el.dataset.status===f)))};
+
+/* ======================== FORM SUBMISSION / CRUD ======================== */
+$("app").addEventListener("submit",async e=>{
+ const form=e.target;if(!form.matches("form"))return;e.preventDefault();const btn=form.querySelector('button[type="submit"],button:not([type])');setBusy(btn,true);
+ try{
+  if(form.id==="paperForm"){const p=owner({subject_id:val("pSubject"),title:val("pTitle"),exam_type:val("pType"),paper_url:val("pUrl")||null});await saveRecord("question_papers",p,editing?.table==="question_papers"?editing.id:null);editing=null;await refresh();notify("Question paper saved.")}
+  if(form.id==="bankForm"){const p=owner({subject_id:val("bSubject"),topic:val("bTopic")||"General",question:val("bQuestion"),answer:val("bAnswer")||null});await saveRecord("question_bank",p,editing?.table==="question_bank"?editing.id:null);editing=null;await refresh();notify("Question saved.")}
+  if(form.id==="calendarForm"){const p=owner({event_name:val("cName"),event_date:val("cDate"),category:val("cCategory")});await saveRecord("academic_events",p,editing?.table==="academic_events"?editing.id:null);editing=null;await refresh();notify("Calendar event saved.")}
+  if(form.id==="examForm"){const p=owner({subject_id:val("eSubject"),exam_type:val("eType"),exam_date:val("eDate"),exam_info:val("eInfo")||null});await saveRecord("exam_reminders",p,editing?.table==="exam_reminders"?editing.id:null);editing=null;await refresh();notify("Exam reminder saved.")}
+  if(form.id==="taskForm"){const old=editing?.table==="assignments"?cache.tasks.find(x=>x.id===editing.id):null;const p=owner({subject_id:val("tSubject"),title:val("tTitle"),due_date:val("tDate"),status:old?.status||"Pending"});await saveRecord("assignments",p,old?.id);editing=null;await refresh();notify("Assignment saved.")}
+  if(form.id==="subjectForm"){const name=val("subjectName");if(cache.subjects.some(s=>s.subject_name.toLowerCase()===name.toLowerCase()))throw Error("This subject already exists.");await saveRecord("subjects",owner({subject_name:name}));await refresh();notify("Subject added.")}
+  if(form.classList.contains("noteForm")){const p=owner({subject_id:form.dataset.subject,title:form.elements.title.value.trim(),content:form.elements.content.value.trim()});await saveRecord("notes",p);await refresh();notify("Note saved.")}
+  if(form.id==="profileForm"){const name=val("profName");const {error}=await supabase.from("profiles").upsert({id:user.id,full_name:name,email:user.email,updated_at:new Date().toISOString()});if(error)throw error;profile={...profile,full_name:name};await refresh();notify("Profile updated.")}
+ }catch(x){notify(errMsg(x),true)}finally{setBusy(btn,false)}
+});
+</script>
+</body>
+</html>
